@@ -1,0 +1,41 @@
+name: Build modpack zip
+
+# Every push to main zips the pack and puts it on the "pack" release, so Technic's Modpack URL
+#   https://github.com/ViTheAxolotl/Avatar-Awakens-Modpack/releases/download/pack/modpack.zip
+# always serves the newest version.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modpack-zip
+  cancel-in-progress: true
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zip the pack
+        run: |
+          # Everything in the repo except git/GitHub files and the README goes in the zip, at its root
+          # (mods/, config/, bin/, ... exactly as Technic expects).
+          zip -r -9 -q modpack.zip . \
+            -x '.git/*' '.github/*' '.gitignore' '.gitattributes' 'README.md' 'modpack.zip'
+          ls -lh modpack.zip
+
+      - name: Publish to the "pack" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M UTC'). Technic downloads modpack.zip from here."
+          if ! gh release view pack >/dev/null 2>&1; then
+            gh release create pack --title "Avatar Awakens modpack (latest)" --notes "$notes" --latest
+          fi
+          gh release upload pack modpack.zip --clobber
+          gh release edit pack --notes "$notes"
