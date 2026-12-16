@@ -23,3 +23,9 @@ anything else the pack needs.
 
 - `mods/korraforge-<version>.jar`: the Korra Forge mod, built from
   [ViTheAxolotl/Korra-Forge](https://github.com/ViTheAxolotl/Korra-Forge). Keep only one version in `mods/`.
+
+## Big files
+
+GitHub refuses files over 100 MB, so those are stored with Git LFS (see `.gitattributes`); right now that's
+`mods/L_Enders_Cataclysm-*.jar`. If you add another mod over 100 MB, track it the same way
+(`git lfs track "mods/<name>-*.jar"`) before committing it.
